@@ -22,7 +22,7 @@ export default function Iso9001  ()  {
       {/* En-tête global */}
       <div className="iso9001-header">
         <h1>Système de Management de la Qualité (SMQ)</h1>
-        <p>Norme ISO 9001 V2015 • Processus Maintenance (PRC-MNT-01-V03)</p>
+        <p>Processus Maintenance (PRC-MNT-01-V03)</p>
       </div>
 
       {/* Menu de Navigation / Onglets */}

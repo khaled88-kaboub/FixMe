@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
-
+import * as XLSX from "xlsx";
 import {
   FaPlus,
   FaTrash,
@@ -10,7 +10,8 @@ import {
   FaTools,
   FaTimes,
   FaFilter,
-  FaUndo
+  FaUndo,
+  FaFileExcel
 } from "react-icons/fa";
 
 import "./ArretsPlanifiesPage.css";
@@ -318,6 +319,63 @@ const toLocalISOString = (dateString) => {
     setFilterDateFin("");
   };
 
+
+  
+const exporterExcel = () => {
+  if (arretsFiltres.length === 0) {
+    toast.warning("Aucun arrêt à exporter.");
+    return;
+  }
+
+  const donneesExcel = arretsFiltres.map((arret, index) => ({
+    "N°": index + 1,
+    "Ligne": arret.ligne?.nom || "—",
+    "Type d'arrêt": arret.typeArret?.nom || "—",
+    "Date et heure d'arrêt": arret.dateHeureArret
+      ? new Date(arret.dateHeureArret).toLocaleString("fr-FR")
+      : "—",
+    "Date et heure de démarrage": arret.dateHeureDemarrage
+      ? new Date(arret.dateHeureDemarrage).toLocaleString("fr-FR")
+      : "—",
+    "Durée (minutes)": Number(arret.dureeMinutes) || 0,
+    "Durée": formatDuree(arret.dureeMinutes),
+    "Commentaire": arret.commentaire || ""
+  }));
+
+  const worksheet = XLSX.utils.json_to_sheet(donneesExcel);
+
+  // Ajuster la largeur des colonnes
+  worksheet["!cols"] = [
+    { wch: 6 },
+    { wch: 20 },
+    { wch: 25 },
+    { wch: 24 },
+    { wch: 24 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 40 }
+  ];
+
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    "Arrets  planifies"
+  );
+
+  // Nom du fichier avec la date d'exportation
+  const dateExport = new Date().toISOString().slice(0, 10);
+
+  XLSX.writeFile(
+    workbook,
+    `Arrets_Planifies_${dateExport}.xlsx`
+  );
+
+  toast.success("Export Excel réalisé avec succès.");
+};
+
+
   return (
     <div className="arrets-page">
       <div className="page-title">
@@ -443,10 +501,21 @@ const toLocalISOString = (dateString) => {
         </div>
 
         {/* ================= TABLEAU ================= */}
-        <div className="table-card">
-          <div className="card-title">
-            <h2>Liste des arrêts planifiés</h2>
-          </div>
+        <div className="table-card">  
+        <div className="card-title card-title-export">
+  <h2>Liste des arrêts planifiés</h2>
+
+  <button
+    type="button"
+    className="btn-export-excel"
+    onClick={exporterExcel}
+    disabled={arretsFiltres.length === 0}
+  >
+    <FaFileExcel />
+    Exporter Excel
+  </button>
+</div>
+
 
           {/* SECTION DES FILTRES */}
           <div className="filters-bar">
