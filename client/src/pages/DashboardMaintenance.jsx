@@ -293,7 +293,7 @@ const exportDashboardTable = () => {
     const mttr =
       ligne.nombreArrets > 0
         ? Math.round(
-            ligne.tempsTotalArret / ligne.nombreArrets
+            (ligne.tempsTotalArret + ligne.tempsArretnonPlanifieMinutes) / (ligne.nombreArrets + ligne.nombreArretsNonPlanifies)
           )
         : 0;
 
@@ -314,7 +314,7 @@ const exportDashboardTable = () => {
     // ============================
     const mtbf =
       ligne.nombreArrets > 0
-        ? tempsDisponible / ligne.nombreArrets / 60
+        ? tempsDisponible / (ligne.nombreArrets + ligne.nombreArretsNonPlanifies) / 60
         : 0;
 
     // ============================
@@ -322,7 +322,7 @@ const exportDashboardTable = () => {
     // ============================
     const tempsFonctionnement = Math.max(
       0,
-      tempsDisponible - (ligne.tempsTotalArret || 0)
+      tempsDisponible - ((ligne.tempsTotalArret || 0) + (ligne.tempsArretnonPlanifieMinutes || 0))
     );
 
     // ============================
@@ -342,8 +342,17 @@ const exportDashboardTable = () => {
       "Production planifiée (min)":
         ligne.tempsPlanifieMinutes || 0,
 
-      "Arrêts planifiés (min)":
+      "Duree Arrêts planifiés (min)":
         ligne.tempsArretPlanifieMinutes || 0,
+        
+      "Nombre Arrêts planifiés":
+        ligne.nombreArretsPlanifies || 0,
+
+      "Duree Arrêts Non planifiés (min)":
+        ligne.tempsArretnonPlanifieMinutes || 0,
+        
+      "Nombre Arrêts Non planifiés":
+        ligne.nombreArretsNonPlanifies || 0,
 
       "Nombre arrêts pannes":
         ligne.nombreArrets || 0,
@@ -969,8 +978,8 @@ const exportDashboardPDF = async () => {
     <tr>
       <th>Ligne</th>
       <th>Production planifiée</th>
-      <th>Arrêts planifiés (min)</th>
-      <th>Arrêts non planifiés (min)</th>
+      <th>Arrêts planifiés </th>
+      <th>Arrêts non planifiés </th>
       <th>Nombre pannes</th>
       <th>Temps pannes (min)</th>
       <th>MTTR (min)</th>
@@ -991,7 +1000,7 @@ const exportDashboardPDF = async () => {
   const mttr =
     ligne.nombreArrets > 0
       ? Math.round(
-          ligne.tempsTotalArret / ligne.nombreArrets
+          (ligne.tempsTotalArret + ligne.tempsArretnonPlanifieMinutes ) / (ligne.nombreArrets + ligne.nombreArretsNonPlanifies)
         )
       : 0;
 
@@ -1014,7 +1023,7 @@ const exportDashboardPDF = async () => {
   // ============================
   const mtbf =
     ligne.nombreArrets > 0
-      ? tempsDisponible / ligne.nombreArrets / 60
+      ? tempsDisponible / (ligne.nombreArrets + ligne.nombreArretsNonPlanifies) / 60
       : 0;
 
   // ============================
@@ -1023,7 +1032,7 @@ const exportDashboardPDF = async () => {
   // ============================
   const tempsFonctionnement = Math.max(
     0,
-    tempsDisponible - (ligne.tempsTotalArret || 0)
+    tempsDisponible - (ligne.tempsTotalArret || 0) - (ligne.tempsArretnonPlanifieMinutes || 0) 
   );
 
 
@@ -1052,11 +1061,11 @@ const exportDashboardPDF = async () => {
 </td>
 
       <td data-label="Arrêt planifié :">
-        {ligne.tempsArretPlanifieMinutes || 0} min
+      {ligne.nombreArretsPlanifies|| 0} -- {ligne.tempsArretPlanifieMinutes || 0} min
       </td>
 
       <td data-label="Arrêt non planifié :">
-        {ligne.tempsArretnonPlanifieMinutes || 0} min
+      {ligne.nombreArretsNonPlanifies|| 0} -- {ligne.tempsArretnonPlanifieMinutes || 0} min
       </td>
 
       <td data-label="Nombre des pannes :">

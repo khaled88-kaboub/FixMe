@@ -240,6 +240,9 @@ const statsArretsPlanifies = await ArretPlanifie.aggregate([
   {
     $group: {
       _id: "$ligne",
+      nombreArretsPlanifies: {
+        $sum: 1
+      },
       tempsArretPlanifieMinutes: {
         $sum: "$dureeMinutes"
       }
@@ -259,9 +262,12 @@ const statsArretsnonPlanifies = await ArretnonPlanifie.aggregate([
   {
     $group: {
       _id: "$ligne",
+      nombreArretsNonPlanifies: {
+        $sum: 1
+      },
       tempsArretnonPlanifieMinutes: {
         $sum: "$dureeMinutes"
-      }
+      },
     }
   }
 ]);
@@ -274,6 +280,7 @@ statsLignes.forEach((ligne) => {
     (item) => item._id.toString() === ligne.ligneId.toString()
   );
 
+  ligne.nombreArretsPlanifies = arretPlanifie?.nombreArretsPlanifies || 0;
   ligne.tempsArretPlanifieMinutes =
     arretPlanifie?.tempsArretPlanifieMinutes || 0;
 });
@@ -283,6 +290,8 @@ statsLignes.forEach((ligne) => {
     (item) => item._id.toString() === ligne.ligneId.toString()
   );
 
+  ligne.nombreArretsNonPlanifies =
+    arretnonPlanifie?.nombreArretsNonPlanifies || 0;
   ligne.tempsArretnonPlanifieMinutes =
     arretnonPlanifie?.tempsArretnonPlanifieMinutes || 0;
 });
